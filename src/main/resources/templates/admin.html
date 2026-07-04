@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common :: head"></head>
+<body>
+<div th:replace="common :: nav"></div>
+<div class="container">
+    <h4 class="mb-4">管理员后台</h4>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="list-group">
+                <a href="#" class="list-group-item list-group-item-action active" onclick="showTab('user')">用户管理</a>
+                <a href="#" class="list-group-item list-group-item-action" onclick="showTab('lost')">失物管理</a>
+                <a href="#" class="list-group-item list-group-item-action" onclick="showTab('found')">招领管理</a>
+                <a href="#" class="list-group-item list-group-item-action" onclick="showTab('claim')">认领审核</a>
+                <a href="#" class="list-group-item list-group-item-action" onclick="showTab('notice')">公告管理</a>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <!-- 用户管理 -->
+            <div id="userTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">用户列表</div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>操作</th></tr></thead>
+                            <tbody id="userList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 失物管理 -->
+            <div id="lostTab" class="tab-content d-none">
+                <div class="card">
+                    <div class="card-header">失物列表</div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead><tr><th>ID</th><th>物品</th><th>地点</th><th>状态</th><th>发布者</th><th>操作</th></tr></thead>
+                            <tbody id="lostList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 招领管理 -->
+            <div id="foundTab" class="tab-content d-none">
+                <div class="card">
+                    <div class="card-header">招领列表</div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead><tr><th>ID</th><th>物品</th><th>地点</th><th>状态</th><th>发布者</th><th>操作</th></tr></thead>
+                            <tbody id="foundList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 认领审核 -->
+            <div id="claimTab" class="tab-content d-none">
+                <div class="card">
+                    <div class="card-header">认领申请列表</div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead><tr><th>ID</th><th>类型</th><th>物品ID</th><th>申请人</th><th>描述</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody id="claimList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 公告管理 -->
+            <div id="noticeTab" class="tab-content d-none">
+                <div class="card">
+                    <div class="card-header">发布公告</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="text" id="noticeTitle" class="form-control" placeholder="公告标题">
+                        </div>
+                        <div class="mb-3">
+                            <textarea id="noticeContent" class="form-control" rows="3" placeholder="公告内容"></textarea>
+                        </div>
+                        <button onclick="addNotice()" class="btn btn-primary">发布</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('d-none'));
+        document.getElementById(tab + 'Tab').classList.remove('d-none');
+        document.querySelectorAll('.list-group-item').forEach(el => el.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (tab === 'lost') loadLostList();
+        if (tab === 'found') loadFoundList();
+        if (tab === 'claim') loadClaimList();
+        if (tab === 'user') loadUserList();
+    }
+
+    async function loadUserList() {
+        // 暂时显示提示，需要添加 /user/list 接口
+        document.getElementById('userList').innerHTML = '<tr><td colspan="5" class="text-center">请添加 /user/list 接口</td></tr>';
+    }
+
+    async function loadLostList() {
+        let res = await axios.get('/lost/admin/list');
+        let html = '';
+        res.data.records.forEach(item => {
+            html += `<tr>
+                <td>${item.id}</td>
+                <td>${item.name}</td>
+                <td>${item.lostAddress || '-'}</td>
+                <td>${item.status}</td>
+                <td>${item.userId}</td>
+                <td>
+                    <button onclick="deleteLost(${item.id})" class="btn btn-sm btn-danger">删除</button>
+                </td>
+            </tr>`;
+        });
+        document.getElementById('lostList').innerHTML = html || '<tr><td colspan="6" class="text-center">暂无数据</td></tr>';
+    }
+
+    async function loadFoundList() {
+        let res = await axios.get('/found/admin/list');
+        let html = '';
+        res.data.records.forEach(item => {
+            html += `<tr>
+                <td>${item.id}</td>
+                <td>${item.name}</td>
+                <td>${item.foundAddress || '-'}</td>
+                <td>${item.status}</td>
+                <td>${item.userId}</td>
+                <td>
+                    <button onclick="deleteFound(${item.id})" class="btn btn-sm btn-danger">删除</button>
+                </td>
+            </tr>`;
+        });
+        document.getElementById('foundList').innerHTML = html || '<tr><td colspan="6" class="text-center">暂无数据</td></tr>';
+    }
+
+    async function loadClaimList() {
+        let res = await axios.get('/claim/admin/list');
+        let html = '';
+        res.data.forEach(item => {
+            html += `<tr>
+                <td>${item.id}</td>
+                <td>${item.itemType}</td>
+                <td>${item.itemId}</td>
+                <td>${item.claimUserId}</td>
+                <td>${item.claimDesc || '-'}</td>
+                <td>${item.status}</td>
+                <td>
+                    ${item.status === 'pending' ? `
+                        <button onclick="auditClaim(${item.id}, 'approved')" class="btn btn-sm btn-success">同意</button>
+                        <button onclick="auditClaim(${item.id}, 'rejected')" class="btn btn-sm btn-danger">拒绝</button>
+                    ` : '<span class="text-muted">已处理</span>'}
+                </td>
+            </tr>`;
+        });
+        document.getElementById('claimList').innerHTML = html || '<tr><td colspan="7" class="text-center">暂无数据</td></tr>';
+    }
+
+    async function deleteLost(id) {
+        if (!confirm('确定删除该失物信息？')) return;
+        let res = await axios.post('/lost/delete/' + id);
+        alert(res.data.msg);
+        loadLostList();
+    }
+
+    async function deleteFound(id) {
+        if (!confirm('确定删除该招领信息？')) return;
+        let res = await axios.post('/found/delete/' + id);
+        alert(res.data.msg);
+        loadFoundList();
+    }
+
+    async function auditClaim(id, status) {
+        let res = await axios.post('/claim/audit/' + id + '?status=' + status);
+        alert(res.data.msg);
+        loadClaimList();
+    }
+
+    async function addNotice() {
+        let title = document.getElementById('noticeTitle').value;
+        let content = document.getElementById('noticeContent').value;
+        if (!title || !content) {
+            alert('请填写标题和内容');
+            return;
+        }
+        let res = await axios.post('/notice/add', {title, content});
+        alert(res.data.msg);
+        document.getElementById('noticeTitle').value = '';
+        document.getElementById('noticeContent').value = '';
+    }
+
+    // 默认加载用户管理
+    window.onload = () => loadUserList();
+</script>
+</body>
+</html>

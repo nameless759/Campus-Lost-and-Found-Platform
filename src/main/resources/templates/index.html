@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common :: head"></head>
+<body>
+<div th:replace="common :: nav"></div>
+<div class="container">
+    <!-- 公告栏 -->
+    <div class="alert alert-info" th:if="${not #lists.isEmpty(noticeList)}">
+        <strong>公告：</strong>
+        <span th:text="${noticeList[0].title}"></span>
+    </div>
+
+    <div class="row">
+        <!-- 失物信息 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white d-flex justify-content-between">
+                    <span>最新失物</span>
+                    <a href="/publish/lost" class="btn btn-sm btn-light">发布失物</a>
+                </div>
+                <div class="card-body">
+                    <div id="lostList"></div>
+                </div>
+            </div>
+        </div>
+        <!-- 招领信息 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between">
+                    <span>最新招领</span>
+                    <a href="/publish/found" class="btn btn-sm btn-light">发布招领</a>
+                </div>
+                <div class="card-body">
+                    <div id="foundList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    async function loadData() {
+        // 加载失物
+        let lostRes = await axios.get('/lost/list?pageSize=5');
+        let lostHtml = '';
+        lostRes.data.records.forEach(item => {
+            lostHtml += `
+                <div class="d-flex align-items-center border-bottom py-2">
+                    <img src="${item.imgUrl || '/img/default.png'}" class="item-img rounded me-3">
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">${item.name}</div>
+                        <small class="text-muted">${item.lostAddress || '地点未知'} | ${item.lostTime || '时间未知'}</small>
+                    </div>
+                    <a href="/detail?type=lost&id=${item.id}" class="btn btn-sm btn-outline-danger">查看</a>
+                </div>
+            `;
+        });
+        document.getElementById('lostList').innerHTML = lostHtml || '<p class="text-muted">暂无数据</p>';
+
+        // 加载招领
+        let foundRes = await axios.get('/found/list?pageSize=5');
+        let foundHtml = '';
+        foundRes.data.records.forEach(item => {
+            foundHtml += `
+                <div class="d-flex align-items-center border-bottom py-2">
+                    <img src="${item.imgUrl || '/img/default.png'}" class="item-img rounded me-3">
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">${item.name}</div>
+                        <small class="text-muted">${item.foundAddress || '地点未知'} | ${item.foundTime || '时间未知'}</small>
+                    </div>
+                    <a href="/detail?type=found&id=${item.id}" class="btn btn-sm btn-outline-success">查看</a>
+                </div>
+            `;
+        });
+        document.getElementById('foundList').innerHTML = foundHtml || '<p class="text-muted">暂无数据</p>';
+    }
+    window.onload = loadData;
+</script>
+</body>
+</html>

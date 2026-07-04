@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common :: head"></head>
+<body>
+<div th:replace="common :: nav"></div>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">发布失物信息</h5>
+                </div>
+                <div class="card-body">
+                    <form id="lostForm">
+                        <div class="mb-3">
+                            <label class="form-label">物品名称</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">物品分类</label>
+                            <select id="categoryId" class="form-select" required>
+                                <option value="">请选择</option>
+                                <option th:each="c : ${categoryList}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">丢失地点</label>
+                            <input type="text" id="lostAddress" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">丢失时间</label>
+                            <input type="text" id="lostTime" class="form-control" placeholder="例如：2024-01-15">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">详细描述</label>
+                            <textarea id="description" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">联系方式</label>
+                            <input type="text" id="contact" class="form-control" placeholder="手机号/微信">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">图片地址</label>
+                            <input type="text" id="imgUrl" class="form-control" placeholder="图片URL">
+                        </div>
+                        <button type="button" onclick="submitLost()" class="btn btn-danger">发布</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    async function submitLost() {
+        let data = {
+            name: document.getElementById('name').value,
+            categoryId: document.getElementById('categoryId').value,
+            lostAddress: document.getElementById('lostAddress').value,
+            lostTime: document.getElementById('lostTime').value,
+            description: document.getElementById('description').value,
+            contact: document.getElementById('contact').value,
+            imgUrl: document.getElementById('imgUrl').value
+        };
+        let res = await axios.post('/lost/add', data);
+        alert(res.data.msg);
+        if (res.data.code === 200) location.href = '/';
+    }
+</script>
+</body>
+</html>
